@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feliz primer mes, Valery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --negro:#000;
+  --vino:#2a0f1b;
+  --rosa:#ff7fa8;
+  --rosa-suave:#ffc6d9;
+  --crema:#fff1f5;
+  --rosa-oscuro:#a3224f;
+  --texto:#6e1636;
+  --verde:#5f9f6e;
+  --f-titulo:"Playfair Display",Georgia,serif;
+  --f-script:"Great Vibes","Brush Script MT",cursive;
+  --f-texto:"Cormorant Garamond",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--negro);color:var(--texto);font-family:var(--f-texto);font-size:19px;-webkit-tap-highlight-color:transparent}
+body{overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:3px solid var(--rosa);outline-offset:3px}
+
+/* pétalos de fondo */
+#petalos{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.petalo{position:absolute;top:-30px;background:var(--rosa);opacity:.55;border-radius:150% 0 150% 0;animation:cae linear infinite}
+@keyframes cae{to{transform:translate3d(var(--dx),110vh,0) rotate(540deg)}}
+
+/* pantalla de contraseña */
+#candado{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 100%,#3b1022 0,#000 65%);transition:opacity .9s,visibility .9s}
+#candado.fuera{opacity:0;visibility:hidden}
+#candado svg.flor{width:92px;height:auto}
+#candado h1{font:500 1.9rem/1.2 var(--f-titulo);color:var(--rosa-suave);font-style:italic}
+#candado p{color:#e9b9cb;max-width:30ch;line-height:1.35}
+#clave{width:min(280px,80vw);padding:14px 16px;border-radius:14px;border:2px solid var(--rosa);background:#16090f;color:var(--rosa-suave);font:600 1.6rem var(--f-texto);letter-spacing:.18em;text-align:center}
+#clave::placeholder{color:#7d4a60;letter-spacing:.12em}
+#candado .abrir{padding:12px 34px;border-radius:999px;background:var(--rosa);color:#2a0f1b;font-weight:600;font-size:1.15rem;letter-spacing:.04em;transition:transform .2s}
+#candado .abrir:active{transform:scale(.96)}
+#pista{min-height:1.4em;color:#ff9fbf;font-style:italic}
+.tiembla{animation:tiembla .45s}
+@keyframes tiembla{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+
+/* escenario */
+#escena[hidden]{display:none}
+#escena{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+#tarjeta{position:relative;width:min(100%,430px);height:min(100%,780px);background:linear-gradient(180deg,#fff7f9,var(--crema) 40%,#ffe3ec);border-radius:22px;border:2px solid var(--rosa-suave);box-shadow:0 0 0 6px #17080f,0 0 60px rgba(255,127,168,.35);overflow:hidden}
+.pagina{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:26px 22px 78px;overflow-y:auto;text-align:center}
+.pagina.activa{display:flex;animation:entra .6s ease both}
+@keyframes entra{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.pagina h2{font:500 2rem/1.15 var(--f-titulo);color:var(--rosa-oscuro);font-style:italic}
+.pagina h2{padding:0 34px}
+.script{font:400 2.4rem/1.1 var(--f-script);color:var(--rosa-oscuro)}
+.pagina p{line-height:1.4}
+.sub{margin-top:8px;color:var(--texto);max-width:30ch}
+
+/* navegación */
+#nav{position:absolute;left:0;right:0;bottom:0;padding:12px 18px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(0deg,#ffe3ec 60%,transparent);z-index:3}
+.btn{padding:8px 22px;border-radius:999px;font-weight:600;font-style:italic;letter-spacing:.04em;font-size:1.05rem}
+.btn.atras{border:2px solid var(--rosa-oscuro);color:var(--rosa-oscuro)}
+.btn.sigue{background:var(--rosa-oscuro);color:#fff;border:2px solid var(--rosa-oscuro)}
+.btn[disabled]{opacity:.3;cursor:default}
+#puntos{display:flex;gap:6px}
+#puntos i{width:7px;height:7px;border-radius:50%;background:#e3a9bd}
+#puntos i.on{background:var(--rosa-oscuro);transform:scale(1.35)}
+#mute{position:absolute;top:12px;right:12px;z-index:4;width:38px;height:38px;border-radius:50%;background:rgba(163,34,79,.9);color:#fff;font-size:1.05rem;display:none}
+#mute.ver{display:block}
+
+/* portada */
+.portada{justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 0,#ffd0df 0,transparent 60%)}
+.portada .feliz{font:400 3.4rem/1 var(--f-script);color:var(--rosa-oscuro)}
+.portada .mes{font:500 1.9rem var(--f-titulo);letter-spacing:.12em;color:var(--texto)}
+.nombres{display:flex;align-items:center;gap:14px;margin:18px 0 6px;font:500 1.45rem var(--f-titulo);color:var(--texto)}
+.nombres svg{width:26px;height:26px}
+.fecha{letter-spacing:.2em;color:var(--rosa-oscuro);font-weight:600}
+.ramo{display:flex;align-items:flex-end;justify-content:center;gap:2px;margin-top:20px}
+.ramo svg{width:66px;height:auto}
+.ramo svg:nth-child(2){width:80px}
+
+/* calendario */
+.cal{margin-top:18px;width:100%;padding:18px 14px 14px;border-radius:26px;background:#ffc6d9;border:3px dotted #fff}
+.cal h3{font:400 2.5rem var(--f-script);color:#fff;text-shadow:0 1px 0 var(--rosa-oscuro)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.cal-grid b{font-size:.8rem;color:var(--rosa-oscuro);font-weight:600}
+.cal-grid span{height:34px;display:flex;align-items:center;justify-content:center;color:var(--texto);border-top:1px solid #ef9ab6}
+.cal-grid span.hoy{position:relative;color:#fff;font-weight:600}
+.cal-grid span.hoy::before{content:"";position:absolute;inset:-2px;margin:auto;width:38px;height:36px;background:var(--rosa-oscuro);clip-path:path("M19 34 C-8 14 6 -4 19 8 C32 -4 46 14 19 34Z");z-index:0;animation:late 1.4s ease-in-out infinite}
+.cal-grid span.hoy em{position:relative;z-index:1;font-style:normal}
+@keyframes late{50%{transform:scale(1.15)}}
+
+/* carta */
+.sobre-zona{position:relative;width:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:10px}
+.sobre{position:relative;width:260px;height:170px;margin-top:20px;cursor:pointer}
+.sobre .fondo{position:absolute;inset:0;background:#f4d7e1;border-radius:6px;box-shadow:0 8px 20px rgba(163,34,79,.25)}
+.sobre .tapa{position:absolute;left:0;right:0;top:0;height:100px;background:#fbe6ee;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s;z-index:3;filter:drop-shadow(0 2px 1px rgba(0,0,0,.12))}
+.sobre .frente{position:absolute;inset:0;background:linear-gradient(135deg,#fdeef3 50%,transparent 50%) left/50% 100% no-repeat,linear-gradient(225deg,#fdeef3 50%,transparent 50%) right/50% 100% no-repeat;clip-path:polygon(0 100%,0 38%,50% 72%,100% 38%,100% 100%);z-index:2;background-color:#f8dbe5}
+.sobre .lazo{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:70px;z-index:4;transition:opacity .4s}
+.sobre.abierto .tapa{transform:rotateX(180deg);z-index:1}
+.sobre.abierto .lazo{opacity:0}
+.toca{margin-top:22px;color:var(--rosa-oscuro);font-style:italic;animation:late 1.8s infinite}
+.carta{position:absolute;inset:6px 0 0;background:#fffafb;border:2px solid var(--rosa-suave);border-radius:14px;padding:18px 18px 84px;text-align:left;overflow-y:auto;transform:translateY(110%);opacity:0;transition:transform .8s .35s,opacity .5s .35s;z-index:6;box-shadow:0 10px 30px rgba(163,34,79,.25)}
+.carta.ver{transform:none;opacity:1}
+.carta p{margin-bottom:.6em;font-size:.98rem;line-height:1.42;text-align:justify}
+.carta .firma{font:400 2rem var(--f-script);color:var(--rosa-oscuro);text-align:right}
+.carta .cerrar{display:block;margin:8px auto 0;padding:4px 18px;border:2px solid var(--rosa-oscuro);border-radius:999px;color:var(--rosa-oscuro);font-style:italic}
+
+/* historia */
+.historia h2{margin-top:6px}
+.linea{position:relative;margin:18px 0 0;padding-left:28px;text-align:left;width:100%}
+.linea::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:repeating-linear-gradient(var(--rosa-oscuro) 0 6px,transparent 6px 11px)}
+.hito{position:relative;margin-bottom:20px}
+.hito::before{content:"";position:absolute;left:-26px;top:5px;width:12px;height:12px;background:var(--rosa-oscuro);border-radius:50%;box-shadow:0 0 0 4px #ffd0df}
+.hito b{display:block;font:500 1.15rem var(--f-titulo);color:var(--rosa-oscuro);font-style:italic}
+.hito span{font-size:1.02rem;line-height:1.35}
+
+/* foto + razones */
+.sello{position:relative;margin-top:10px;width:230px;padding:11px;background:#9db8ff;border-radius:6px;
+  border:3px dashed #fff;box-shadow:0 0 0 3px #9db8ff;transform:rotate(-2deg)}
+.sello img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%;border-radius:2px}
+.flotante{position:absolute;width:46px}
+.razon{margin-top:18px;width:100%;padding:16px 16px 14px;border:2px solid #cc7a97;border-radius:18px;background:#fff6f9}
+.razon p{min-height:3.8em;font:400 1.25rem/1.25 var(--f-script);font-size:1.6rem;color:var(--rosa-oscuro);display:flex;align-items:center;justify-content:center}
+.razon button{margin-top:8px;padding:5px 18px;border:2px solid var(--rosa-oscuro);border-radius:999px;color:var(--rosa-oscuro);font-style:italic}
+
+/* música */
+.lista{width:100%;margin-top:14px;display:grid;gap:10px}
+.cancion{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:#fff;border:2px solid var(--rosa-suave);text-align:left}
+.cancion .disco{flex:none;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#ffc6d9 0 18%,#14060b 20% 62%,#a3224f 64%);display:grid;place-items:center}
+.cancion.sonando .disco{animation:gira 3s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.cancion .info{flex:1;min-width:0}
+.cancion .info b{display:block;font:500 1.05rem var(--f-titulo);color:var(--rosa-oscuro)}
+.cancion .info small{font-size:.9rem;color:var(--texto)}
+.cancion .play{flex:none;width:40px;height:40px;border-radius:50%;background:var(--rosa-oscuro);color:#fff;display:none}
+.cancion.lista-ok .play{display:block}
+.cancion:not(.lista-ok)::after{content:"♡";color:var(--rosa);font-size:1.4rem}
+
+/* películas */
+.peli{width:100%;margin-top:14px;text-align:center}
+.peli h3{font:500 1.2rem var(--f-titulo);color:var(--rosa-oscuro);font-style:italic}
+.peli video{width:100%;margin-top:6px;border-radius:14px;border:2px solid var(--rosa-suave);background:#000;max-height:165px}
+.peli p{font-size:1rem;margin-top:5px}
+
+/* final */
+.final{justify-content:center;gap:8px}
+.final .script{font-size:3rem}
+.final .mensaje{max-width:28ch;font-size:1.12rem;line-height:1.45}
+.final .repetir{margin-top:14px;padding:6px 20px;border:2px solid var(--rosa-oscuro);border-radius:999px;color:var(--rosa-oscuro);font-style:italic}
+
+
+/* retos */
+#retos{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;padding:10px}
+#retos[hidden]{display:none}
+#retos .caja{width:min(100%,430px);height:min(100%,780px);background:linear-gradient(180deg,#fff7f9,#ffe3ec);border-radius:22px;border:2px solid var(--rosa-suave);box-shadow:0 0 0 6px #17080f,0 0 60px rgba(255,127,168,.35);padding:16px 16px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow-y:auto;animation:entra .6s both}
+#retos h2{font:500 1.6rem var(--f-titulo);color:var(--rosa-oscuro);font-style:italic}
+.llaves{display:flex;gap:10px;margin:6px 0 4px}
+.llaves svg{width:28px;height:26px;opacity:.22;transition:.4s}
+.llaves svg.on{opacity:1;transform:scale(1.15)}
+#reto-cuerpo{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;min-height:0}
+.marcador{font:600 1.2rem var(--f-titulo);color:var(--rosa-oscuro);margin:4px 0}
+#cv{flex:1;width:100%;min-height:300px;border-radius:16px;background:linear-gradient(#ffd9e6,#fff);border:2px solid var(--rosa-suave);touch-action:none}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:100%;margin-top:12px}
+.carta-m{aspect-ratio:3/4;border-radius:12px;background:var(--rosa-oscuro);color:#fff;font-size:1.6rem;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(163,34,79,.3)}
+.carta-m.v,.carta-m.ok{background:#fff;color:var(--rosa-oscuro)}
+.carta-m.ok{opacity:.55}
+.carta-m svg{width:70%;height:70%}
+.pregunta{font:500 1.35rem/1.25 var(--f-titulo);color:var(--texto);margin:14px 0 12px}
+.opc{display:grid;gap:9px;width:100%}
+.opc button{padding:11px 12px;border-radius:14px;border:2px solid var(--rosa-oscuro);background:#fff;color:var(--rosa-oscuro);font-weight:600;font-size:1.05rem}
+.opc button.bien{background:#7cc59a;border-color:#3e8f60;color:#fff}
+.opc button.mal{animation:tiembla .45s;background:#ffd0d8}
+.grande{margin-top:16px;padding:12px 30px;border-radius:999px;background:var(--rosa-oscuro);color:#fff;font-weight:600;font-size:1.15rem}
+.fin-ella{width:150px;margin:6px 0}
+/* galería */
+.tira{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;width:calc(100% + 44px);margin:8px -22px 0;padding:14px 22px 20px}
+.pol{flex:none;width:210px;scroll-snap-align:center;background:#fff;padding:10px 10px 8px;border-radius:6px;box-shadow:0 6px 16px rgba(163,34,79,.25);transform:rotate(var(--r))}
+.pol img{display:block;width:100%;height:280px;object-fit:contain;background:#ffe3ec}
+.pol span{display:block;font:1.5rem var(--f-script);color:var(--rosa-oscuro);margin-top:2px}
+.serenata{width:100%;border-radius:14px;border:2px solid var(--rosa-suave);margin-top:10px}
+.cancion .info small{display:block;font-size:.84rem;line-height:1.25;margin-top:2px}
+.razon small{display:block;margin-top:8px;color:var(--texto);font-size:.9rem}
+.vertical{width:62%!important;max-height:360px!important}
+
+@media (prefers-reduced-motion:reduce){
+  .petalo,.cal-grid span.hoy::before,.toca,.cancion.sonando .disco{animation:none}
+  .pagina.activa{animation:none}
+}
+@media (max-height:640px){
+  html,body{font-size:17px}
+  .portada .feliz{font-size:2.8rem}
+}
+</style>
+</head>
+<body>
+
+<!-- Dibujos reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="tulipan" viewBox="0 0 60 130">
+      <path d="M30 128 C30 100 31 78 30 54" stroke="#5f9f6e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M30 118 C8 108 4 82 12 66 C24 74 31 94 30 118Z" fill="#5f9f6e"/>
+      <path d="M30 112 C50 104 56 84 50 70 C40 78 30 92 30 112Z" fill="#4a8a5a"/>
+      <path d="M10 22 C10 4 20 0 30 14 C40 0 50 4 50 22 C50 42 41 56 30 56 C19 56 10 42 10 22Z" fill="#ff7fa8"/>
+      <path d="M30 14 C21 24 21 42 30 55 C39 42 39 24 30 14Z" fill="#ffb1ca"/>
+    </symbol>
+    <symbol id="lirio" viewBox="0 0 100 100">
+      <g transform="translate(50 50)">
+        <g fill="#fff6f9" stroke="#e58aa9" stroke-width="1.5">
+          <ellipse cx="0" cy="-26" rx="10" ry="26"/>
+          <ellipse cx="0" cy="-26" rx="10" ry="26" transform="rotate(60)"/>
+          <ellipse cx="0" cy="-26" rx="10" ry="26" transform="rotate(120)"/>
+          <ellipse cx="0" cy="-26" rx="10" ry="26" transform="rotate(180)"/>
+          <ellipse cx="0" cy="-26" rx="10" ry="26" transform="rotate(240)"/>
+          <ellipse cx="0" cy="-26" rx="10" ry="26" transform="rotate(300)"/>
+        </g>
+        <g stroke="#ff7fa8" stroke-width="1.5" stroke-linecap="round">
+          <path d="M0 -4V-34"/><path d="M0 -4V-34" transform="rotate(60)"/><path d="M0 -4V-34" transform="rotate(120)"/>
+          <path d="M0 -4V-34" transform="rotate(180)"/><path d="M0 -4V-34" transform="rotate(240)"/><path d="M0 -4V-34" transform="rotate(300)"/>
+        </g>
+        <g stroke="#a3224f" stroke-width="1.4"><path d="M0 0L-9 -16"/><path d="M0 0L9 -16"/><path d="M0 0L0 -19"/></g>
+        <g fill="#d4a017"><circle cx="-9" cy="-16" r="2.6"/><circle cx="9" cy="-16" r="2.6"/><circle cx="0" cy="-19" r="2.6"/></g>
+      </g>
+    </symbol>
+    <symbol id="corazon" viewBox="0 0 24 22">
+      <path d="M12 21 C-6 9 4 -3 12 5 C20 -3 30 9 12 21Z" fill="#a3224f"/>
+    </symbol>
+    <symbol id="lazo" viewBox="0 0 120 70">
+      <path d="M60 36 C40 4 6 4 6 22 C6 42 38 44 60 36Z" fill="#ff7fa8" stroke="#a3224f" stroke-width="2"/>
+      <path d="M60 36 C80 4 114 4 114 22 C114 42 82 44 60 36Z" fill="#ff7fa8" stroke="#a3224f" stroke-width="2"/>
+      <path d="M58 40 C48 52 40 62 30 68" stroke="#a3224f" stroke-width="2" fill="none"/>
+      <path d="M62 40 C72 52 80 62 90 68" stroke="#a3224f" stroke-width="2" fill="none"/>
+      <path d="M52 30 H68 V44 H52Z" fill="#d6336c" stroke="#a3224f" stroke-width="2" rx="4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="petalos" aria-hidden="true"></div>
+
+<!-- CONTRASEÑA -->
+<section id="candado" aria-labelledby="t-candado">
+  <svg class="flor" viewBox="0 0 60 130" aria-hidden="true"><use href="#tulipan"/></svg>
+  <h1 id="t-candado">Un detalle para ti, Valery</h1>
+  <p>Para entrar, escribe la fecha de nuestro aniversario.</p>
+  <input id="clave" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="DD/MM/AAAA" aria-label="Fecha del aniversario">
+  <p id="pista" role="status" aria-live="polite"></p>
+  <button class="abrir" id="entrar">Abrir</button>
+</section>
+
+<!-- RETOS -->
+<section id="retos" hidden>
+  <div class="caja">
+    <h2 id="reto-titulo">Retos de entrada</h2>
+    <div class="llaves" id="llaves" aria-hidden="true"><svg viewBox="0 0 24 22"><use href="#corazon"/></svg><svg viewBox="0 0 24 22"><use href="#corazon"/></svg><svg viewBox="0 0 24 22"><use href="#corazon"/></svg></div>
+    <div id="reto-cuerpo"></div>
+  </div>
+</section>
+
+<!-- DETALLE -->
+<main id="escena" hidden>
+  <div id="tarjeta">
+    <button id="mute" aria-label="Silenciar o activar música">♪</button>
+
+    <!-- 1 Portada -->
+    <section class="pagina portada" data-titulo="Portada">
+      <p class="script" style="font-size:1.8rem">Para ti, mi amor</p>
+      <h2 class="feliz" style="font:400 3.6rem/1 var(--f-script);color:var(--rosa-oscuro);font-style:normal">Feliz</h2>
+      <p class="mes">PRIMER MES</p>
+      <div class="nombres"><span>Valery</span><svg viewBox="0 0 24 22"><use href="#corazon"/></svg><span>Víctor</span></div>
+      <p class="fecha">16 · 11 · 2026</p>
+      <div class="ramo" aria-hidden="true">
+        <svg viewBox="0 0 60 130"><use href="#tulipan"/></svg>
+        <svg viewBox="0 0 60 130"><use href="#tulipan"/></svg>
+        <svg viewBox="0 0 60 130"><use href="#tulipan"/></svg>
+      </div>
+    </section>
+
+    <!-- 2 Calendario -->
+    <section class="pagina" data-titulo="Calendario">
+      <svg width="30" viewBox="0 0 24 22" aria-hidden="true"><use href="#corazon"/></svg>
+      <h2 style="margin-top:6px">Un mes juntos</h2>
+      <p class="sub">Todo empezó un 16 de noviembre, y desde ese día lo cuento como mi fecha favorita.</p>
+      <div class="cal">
+        <h3>Noviembre</h3>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3 Carta -->
+    <section class="pagina" data-titulo="Carta">
+      <svg width="26" viewBox="0 0 24 22" aria-hidden="true"><use href="#corazon"/></svg>
+      <h2 style="margin-top:6px">Una carta para ti</h2>
+      <div class="sobre-zona">
+        <button class="sobre" id="sobre" aria-label="Abrir la carta">
+          <div class="fondo"></div><div class="frente"></div><div class="tapa"></div>
+          <svg class="lazo" viewBox="0 0 120 70" aria-hidden="true"><use href="#lazo"/></svg>
+        </button>
+        <p class="toca" id="toca">Toca el sobre para abrirlo</p>
+        <article class="carta" id="carta" aria-label="Carta">
+          <p class="script" style="font-size:2rem">Mi Valery:</p>
+          <p>Hoy cumplimos un mes y quise hacerte algo con mis propias manos, porque así es lo que siento por ti: algo que quiero cuidar y construir con calma.</p>
+          <p>En este tiempo me has enseñado que las cosas sencillas, una conversación, una risa, una canción compartida, pueden volverse lo mejor de mi día. Gracias por estar, por tu paciencia y por hacerme sentir tan yo contigo.</p>
+          <p>Este es solo el primer mes y ya sé que quiero muchos más a tu lado.</p>
+          <p class="firma">Con cariño, Víctor</p>
+          <button class="cerrar" id="cerrar-carta">Cerrar carta</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4 Nuestra historia -->
+    <section class="pagina historia" data-titulo="Nuestra historia">
+      <div style="display:flex;align-items:center;gap:10px"><svg width="34" viewBox="0 0 24 22" aria-hidden="true"><use href="#corazon"/></svg><svg width="34" viewBox="0 0 24 22" aria-hidden="true"><use href="#corazon"/></svg></div>
+      <h2>Nuestra historia</h2>
+      <p class="sub">Todo comenzó con una conversación, y poco a poco construimos algo único.</p>
+      <div class="linea">
+        <div class="hito"><b>14 de junio de 2026</b><span>Nos conocimos. Aún no sabía que ese día iba a cambiar tanto.</span></div>
+        <div class="hito"><b>16 de noviembre de 2026</b><span>Empezamos nuestra historia como pareja.</span></div>
+        <div class="hito"><b>Hoy</b><span>Un mes juntos, con muchos capítulos más por escribir.</span></div>
+      </div>
+      <svg width="52" viewBox="0 0 100 100" aria-hidden="true"><use href="#lirio"/></svg>
+    </section>
+
+    <!-- 5 Foto + razones -->
+    <section class="pagina" data-titulo="Tú y yo">
+      <h2 style="font-size:1.7rem">Tú eres la parte que completa todo en mí</h2>
+      <div class="sello">
+        <img src="media/foto.jpg" alt="Valery y Víctor juntos">
+      </div>
+      <div class="razon">
+        <p id="razon-texto">Mi amor no necesita razones, pero tengo 100 por las que te elijo. Toca el botón.</p>
+        <button id="otra-razon">Otra razón ♡</button>
+        <small id="razon-n"></small>
+      </div>
+    </section>
+
+    <!-- Galería -->
+    <section class="pagina" data-titulo="Recuerdos">
+      <h2>Nuestros recuerdos</h2>
+      <p class="sub">Desliza para ver cada uno.</p>
+      <div class="tira" id="tira"></div>
+    </section>
+
+    <!-- 6 Música -->
+    <section class="pagina" data-titulo="Nuestras músicas">
+      <h2>Una serenata para ti</h2>
+      <img class="serenata" src="media/serenata.gif" alt="Mariachis tocando una serenata">
+      <p class="sub">Canciones que me recuerdan a nosotros.</p>
+      <div class="lista" id="lista"></div>
+    </section>
+
+    <!-- 7 Películas -->
+    <section class="pagina" data-titulo="Nuestras historias">
+      <h2 style="font-size:1.6rem">Historias que me recuerdan a nosotros</h2>
+      <div class="peli"><h3>El diario de Noah</h3>
+        <video src="media/noah.mp4" controls playsinline preload="metadata"></video>
+        <p>Me hace pensar en un amor que, a pesar del tiempo y las dificultades, sigue eligiéndose. Quiero seguir escribiendo nuestra historia contigo.</p></div>
+      <div class="peli"><h3>La princesa y el sapo</h3>
+        <video src="media/princesa-y-sapo.mp4" controls playsinline preload="metadata"></video>
+        <p>Me recuerda que el amor está en los pequeños detalles y en acompañarnos mientras crecemos. Si pudiera elegir a alguien para mis aventuras, siempre serías tú, mi princesa.</p></div>
+      <div class="peli"><h3>Nuestro anime: Tonikaku Kawaii</h3>
+        <video src="media/anime.mp4" controls playsinline preload="metadata"></video>
+        <p>Me encanta cómo demuestra el amor en las cosas pequeñas y en la felicidad de simplemente estar juntos. Ojalá tengamos muchísimos momentos así, mi niña.</p></div>
+    </section>
+
+    <!-- Momento -->
+    <section class="pagina" data-titulo="Un recuerdo">
+      <h2>Un recuerdo muy especial</h2>
+      <div class="peli"><video class="vertical" src="media/pedida.mp4" controls playsinline preload="metadata"></video>
+        <p>Un momento que guardo con muchísimo cariño.</p></div>
+    </section>
+
+    <!-- 8 Final -->
+    <section class="pagina final" data-titulo="Final">
+      <img class="fin-ella" src="media/ella.png" alt="Valery en versión kawaii">
+      <p class="script">Gracias, Valery</p>
+      <p class="mensaje">Gracias por este primer mes. Si pudiera elegir un jardín entero, elegiría el que tú pisas.</p>
+      <p class="mensaje" style="font-style:italic">Feliz primer mes, mi amor.<br>Te quiero mucho.</p>
+      <p class="script" style="font-size:2.2rem">Víctor</p>
+      <button class="repetir" id="repetir">Volver al inicio</button>
+    </section>
+
+    <nav id="nav" aria-label="Navegación">
+      <button class="btn atras" id="atras">Atrás</button>
+      <div id="puntos" aria-hidden="true"></div>
+      <button class="btn sigue" id="sigue">Siguiente</button>
+    </nav>
+  </div>
+</main>
+
+<audio id="fondo" src="media/amor-completo.mp3" loop preload="auto"></audio>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ====== PERSONALIZA AQUÍ ====== */
+  var CLAVE = "16112026"; // día + mes + año del aniversario
+
+  var RAZONES = "Tu sonrisa|Tus ojitos|Tu cabello|Tu dulzura|Tu inteligencia|Tu ternura|Tu voz|Tus abrazos|Tus besitos|Tu forma de ser|Tu mirada|Tus ocurrencias|Tu alegría|Tu sinceridad|Tu carisma|Tu paciencia|Tu responsabilidad|Tu esfuerzo|Tu humildad|Tu corazón|Porque me haces feliz|Porque me haces reír|Porque me escuchas|Porque me entiendes|Porque me inspiras|Porque me motivas|Porque me das paz|Porque me haces falta|Porque eres única|Porque eres mi niña|Tus mensajes|Tus llamadas|Tus ocurrencias|Tus caricias|Tus miradas|Tus detalles|Tus sorpresas|Tus palabras|Tus gestos|Tus abrazos inesperados|Porque eres hermosa|Porque eres especial|Porque eres increíble|Porque eres maravillosa|Porque eres auténtica|Porque eres mi alegría|Porque eres mi princesa|Porque eres mi felicidad|Porque eres mi casualidad favorita|Porque eres tú|Por cómo me miras|Por cómo me abrazas|Por cómo me besas|Por cómo me hablas|Por cómo te ríes|Por cómo te emocionas|Por cómo me cuidas|Por cómo me quieres|Por cómo me sorprendes|Por cómo me enamoras|Por nuestras conversaciones|Por nuestras fotografías|Por nuestras salidas|Por nuestros recuerdos|Por nuestras risas|Por nuestros momentos|Por nuestras aventuras|Por nuestra historia|Por aquel junio|Por haberte conocido|Porque admiro tus sueños|Porque admiro tus metas|Porque admiro tu esfuerzo|Porque admiro tu fortaleza|Porque creo en ti|Porque confío en ti|Porque estoy orgulloso de ti|Porque quiero verte triunfar|Porque quiero verte sonreír|Porque quiero cuidarte|Porque quiero consentirte|Porque quiero abrazarte siempre|Porque quiero viajar contigo|Porque quiero crecer contigo|Porque quiero aprender contigo|Porque quiero más recuerdos|Porque quiero más aventuras|Porque quiero más besitos|Porque quiero más abrazos|Porque quiero seguir eligiéndote|Porque haces bonito mis días|Porque iluminas mi vida|Porque alegras mi corazón|Porque eres mi pensamiento favorito|Porque me encanta presumirte|Porque me encanta tenerte|Porque haces especial lo cotidiano|Porque no hay otra como tú|Porque cada día te amo más|Porque siempre serás tú".split("|");
+
+  var CANCIONES = [
+    {titulo:"Hasta donde te quiero", detalle:"Rondalla de Saltillo. A veces siento que no existen palabras suficientes para explicar cuánto te quiero. Si me preguntaran hasta dónde llega mi amor por ti, ni yo sabría responder, porque cada día encuentro una razón más para amarte.", src:"media/hasta-donde-te-quiero.mp3"},
+    {titulo:"Amor mío", detalle:"Así es como te veo: mi amor, mi niña, la persona con la que quiero compartir tantos momentos. Esta canción lleva un poquito de todo lo que siento cuando pienso en ti.", src:"media/amor-mio.mp3"},
+    {titulo:"Amor completo", detalle:"Mon Laferte. No quiero quererte a medias. Quiero amarte con tus virtudes, tus defectos, tus días buenos y tus días difíciles, y que siempre te sientas amada.", src:"media/amor-completo.mp3"},
+    {titulo:"Mi amor bonito", detalle:"Eso eres para mí: un amor bonito, de esos que llegan inesperadamente y se vuelven algo que uno no quiere perder. Gracias por hacer tan bonita esta parte de mi vida.", src:"media/mi-amor-bonito.mp3"},
+    {titulo:"Cien años", detalle:"Pedro Infante. Hay sentimientos que ni el tiempo consigue borrar. Quiero que lo nuestro sea de esos recuerdos que se quedan para siempre en el corazón.", src:"media/cien-anos.mp3"}
+  ];
+  /* =============================== */
+
+  var $ = function(s,r){return (r||document).querySelector(s)};
+  var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* pétalos */
+  if(!reducir){
+    var cont = $("#petalos");
+    for(var i=0;i<16;i++){
+      var p = document.createElement("div");
+      p.className = "petalo";
+      var s = 8 + Math.random()*10;
+      p.style.cssText = "left:"+(Math.random()*100)+"%;width:"+s+"px;height:"+s+"px;animation-duration:"+(9+Math.random()*10)+"s;animation-delay:-"+(Math.random()*14)+"s;--dx:"+((Math.random()*160)-80)+"px";
+      cont.appendChild(p);
+    }
+  }
+
+  /* contraseña */
+  var clave = $("#clave"), pista = $("#pista"), fallos = 0;
+  clave.addEventListener("input", function(){
+    var d = clave.value.replace(/\D/g,"").slice(0,8), o = d;
+    if(d.length>4) o = d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4);
+    else if(d.length>2) o = d.slice(0,2)+"/"+d.slice(2);
+    clave.value = o;
+  });
+  clave.addEventListener("keydown", function(e){ if(e.key==="Enter") intentar(); });
+  $("#entrar").addEventListener("click", intentar);
+
+  var fondo = $("#fondo");
+  fondo.volume = 0.55;
+
+  function intentar(){
+    var d = clave.value.replace(/\D/g,"");
+    if(d === CLAVE){
+      pista.textContent = "";
+      $("#candado").classList.add("fuera");
+      $("#mute").classList.add("ver");
+      fondo.play().catch(function(){});
+      if(location.hash === "#directo") abrirDetalle(); else iniciarRetos();
+      return;
+            ir(0);
+    }else{
+      fallos++;
+      pista.textContent = fallos >= 2 ? "Pista: el día en que empezó nuestra historia ♡" : "Esa no es la fecha. Inténtalo otra vez.";
+      clave.classList.remove("tiembla"); void clave.offsetWidth; clave.classList.add("tiembla");
+    }
+  }
+
+  /* calendario: noviembre 2026 (el 1 cae domingo) */
+  (function(){
+    var g = $("#cal-grid"), h = "";
+    ["L","M","M","J","V","S","D"].forEach(function(x){h += "<b>"+x+"</b>"});
+    var primero = new Date(2026,10,1).getDay(); // 0 = domingo
+    var hueco = (primero + 6) % 7;
+    for(var i=0;i<hueco;i++) h += "<span></span>";
+    for(var d=1; d<=30; d++){
+      h += d===16 ? '<span class="hoy"><em>16</em></span>' : "<span>"+d+"</span>";
+    }
+    g.innerHTML = h;
+  })();
+
+  /* navegación */
+  var paginas = $$(".pagina"), actual = 0;
+  var puntos = $("#puntos");
+  paginas.forEach(function(){ puntos.appendChild(document.createElement("i")); });
+
+  function ir(n){
+    actual = Math.max(0, Math.min(paginas.length-1, n));
+    paginas.forEach(function(p,i){ p.classList.toggle("activa", i===actual); });
+    $$("i",puntos).forEach(function(d,i){ d.classList.toggle("on", i===actual); });
+    $("#atras").disabled = actual===0;
+    $("#sigue").disabled = actual===paginas.length-1;
+    paginas[actual].scrollTop = 0;
+    $$("video").forEach(function(v){ v.pause(); });
+  }
+  $("#atras").addEventListener("click", function(){ ir(actual-1); });
+  $("#sigue").addEventListener("click", function(){ ir(actual+1); });
+  $("#repetir").addEventListener("click", function(){ ir(0); });
+  document.addEventListener("keydown", function(e){
+    if($("#escena").hidden) return;
+    if(e.key==="ArrowRight") ir(actual+1);
+    if(e.key==="ArrowLeft") ir(actual-1);
+  });
+
+  /* carta */
+  var sobre = $("#sobre"), carta = $("#carta");
+  sobre.addEventListener("click", function(){
+    sobre.classList.add("abierto");
+    $("#toca").style.visibility = "hidden";
+    carta.classList.add("ver");
+  });
+  $("#cerrar-carta").addEventListener("click", function(){
+    carta.classList.remove("ver");
+    sobre.classList.remove("abierto");
+    $("#toca").style.visibility = "visible";
+  });
+
+  /* razones: las 100, sin repetir */
+  var orden = RAZONES.map(function(_,i){return i}), rc = 0, rt = $("#razon-texto");
+  for(var k=orden.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=orden[k];orden[k]=orden[j];orden[j]=t;}
+  $("#otra-razon").addEventListener("click", function(){
+    rt.textContent = RAZONES[orden[rc % 100]] + " ♡";
+    $("#razon-n").textContent = "Razón " + ((rc % 100) + 1) + " de 100";
+    rc++;
+  });
+
+  /* galería */
+  var tira = $("#tira");
+  for(var f=1; f<=13; f++){
+    var d = document.createElement("div");
+    d.className = "pol"; d.style.setProperty("--r", ((f%2?-1:1)*(1+Math.random()*1.5)).toFixed(1)+"deg");
+    d.innerHTML = '<img loading="lazy" alt="Recuerdo '+f+'" src="media/f'+(f<10?"0":"")+f+'.jpg"><span>♡</span>';
+    tira.appendChild(d);
+  }
+
+  /* ====== RETOS DE ENTRADA ====== */
+  var cuerpo = $("#reto-cuerpo"), tituloR = $("#reto-titulo"), llaves = $$("#llaves svg"), nReto = 0, raf = 0;
+  var EXTRA = '<svg viewBox="0 0 24 22" style="width:1em;height:1em"><use href="#corazon"/></svg>';
+  function iniciarRetos(){ $("#retos").hidden = false; nReto = 0; reto(); }
+  function abrirDetalle(){ $("#retos").hidden = true; $("#escena").hidden = false; ir(0); }
+  function reto(){
+    cancelAnimationFrame(raf);
+    llaves.forEach(function(l,i){ l.classList.toggle("on", i<nReto); });
+    if(nReto===0){ tituloR.textContent = "Reto 1: atrapa los corazones"; r1(); }
+    else if(nReto===1){ tituloR.textContent = "Reto 2: encuentra las parejas"; r2(); }
+    else if(nReto===2){ tituloR.textContent = "Reto 3: ¿qué tanto nos conoces?"; r3(); }
+    else fin();
+  }
+  function ganaReto(){ nReto++; setTimeout(reto, 700); }
+
+  function r1(){
+    cuerpo.innerHTML = '<p class="sub">Mueve a Valery con el dedo o el mouse y atrapa 10 corazones.</p><div class="marcador" id="m1">0 / 10</div><canvas id="cv"></canvas>';
+    var cv = $("#cv"), c = cv.getContext("2d"), W, H, bx, img = new Image(), hs = [], n = 0, ult = 0, ok = false;
+    img.src = "media/ella.png";
+    var P = new Path2D("M12 21 C-6 9 4 -3 12 5 C20 -3 30 9 12 21Z");
+    function medir(){ W = cv.width = cv.clientWidth; H = cv.height = cv.clientHeight; if(bx==null) bx = W/2; }
+    medir();
+    function mover(x){ var r = cv.getBoundingClientRect(); bx = Math.max(40, Math.min(W-40, x - r.left)); }
+    cv.addEventListener("pointermove", function(e){ mover(e.clientX); });
+    cv.addEventListener("pointerdown", function(e){ mover(e.clientX); });
+    function paso(t){
+      if(!ok){
+        if(t-ult > 650){ ult = t; hs.push({x:20+Math.random()*(W-40), y:-20, v:1.6+Math.random()*1.4+n*.12, s:20+Math.random()*10}); }
+        c.clearRect(0,0,W,H);
+        var ah = 110, aw = ah*(img.naturalWidth||2)/(img.naturalHeight||3);
+        c.drawImage(img, bx-aw/2, H-ah-4, aw, ah);
+        hs = hs.filter(function(h){
+          h.y += h.v;
+          c.save(); c.translate(h.x, h.y); c.scale(h.s/24,h.s/24); c.fillStyle = "#e0457b"; c.fill(P); c.restore();
+          if(h.y > H-ah+8 && Math.abs(h.x-bx) < aw*.45 && h.y < H-30){ n++; $("#m1").textContent = n+" / 10"; if(n>=10){ ok = true; } return false; }
+          return h.y < H+30;
+        });
+        if(ok){ $("#m1").textContent = "¡Lo lograste!"; ganaReto(); return; }
+      }
+      raf = requestAnimationFrame(paso);
+    }
+    raf = requestAnimationFrame(paso);
+  }
+
+  function r2(){
+    var tipos = ["t","l","c","z","n","e"], mazo = tipos.concat(tipos), pares = 0, a = null, bloqueo = false;
+    for(var k=mazo.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=mazo[k];mazo[k]=mazo[j];mazo[j]=t;}
+    var cara = {t:'<svg viewBox="0 0 60 130"><use href="#tulipan"/></svg>',l:'<svg viewBox="0 0 100 100"><use href="#lirio"/></svg>',c:'<svg viewBox="0 0 24 22"><use href="#corazon"/></svg>',z:'<svg viewBox="0 0 120 70"><use href="#lazo"/></svg>',n:"♪",e:"★"};
+    cuerpo.innerHTML = '<p class="sub">Voltea las cartas y une las 6 parejas.</p><div class="mem" id="mem"></div>';
+    var mem = $("#mem");
+    mazo.forEach(function(tp){
+      var b = document.createElement("button"); b.className = "carta-m"; b.setAttribute("aria-label","Carta"); b.dataset.t = tp; b.textContent = "♥";
+      b.addEventListener("click", function(){
+        if(bloqueo || b.classList.contains("v") || b.classList.contains("ok")) return;
+        b.classList.add("v"); b.innerHTML = cara[tp];
+        if(!a){ a = b; return; }
+        if(a.dataset.t === tp){ a.classList.add("ok"); b.classList.add("ok"); a = null; pares++; if(pares===6) ganaReto(); }
+        else{ bloqueo = true; var x = a; a = null; setTimeout(function(){ [x,b].forEach(function(q){ q.classList.remove("v"); q.textContent = "♥"; }); bloqueo = false; }, 800); }
+      });
+      mem.appendChild(b);
+    });
+  }
+
+  function r3(){
+    var Q = [
+      ["¿En qué mes nos conocimos?",["Mayo","Junio","Julio","Agosto"],1],
+      ["¿Qué día es nuestro aniversario?",["14 de junio","14 de febrero","16 de noviembre","25 de diciembre"],2],
+      ["¿Cuál es nuestra canción?",["Cien años","Amor completo","Amor mío","Mi amor bonito"],1],
+      ["¿Cuál es nuestro anime favorito?",["Toradora!","Fruits Basket","Kimi ni Todoke","Tonikaku Kawaii"],3],
+      ["¿Qué flores le gustan a Valery?",["Rosas rojas","Girasoles","Tulipanes y lirios","Margaritas"],2]
+    ], q = 0;
+    function mostrar(){
+      var d = Q[q];
+      cuerpo.innerHTML = '<div class="marcador">Pregunta '+(q+1)+' de '+Q.length+'</div><p class="pregunta"></p><div class="opc"></div>';
+      $(".pregunta").textContent = d[0];
+      d[1].forEach(function(o,i){
+        var b = document.createElement("button"); b.textContent = o;
+        b.addEventListener("click", function(){
+          if(i===d[2]){ b.classList.add("bien"); q++; setTimeout(function(){ if(q>=Q.length) ganaReto(); else mostrar(); }, 600); }
+          else{ b.classList.remove("mal"); void b.offsetWidth; b.classList.add("mal"); }
+        });
+        $(".opc").appendChild(b);
+      });
+    }
+    mostrar();
+  }
+
+  function fin(){
+    llaves.forEach(function(l){ l.classList.add("on"); });
+    tituloR.textContent = "¡Lo lograste, Valery!";
+    cuerpo.innerHTML = '<img class="fin-ella" src="media/ella.png" alt=""><p class="sub">Conseguiste los tres corazones. Tu detalle ya está listo para abrirse.</p><button class="grande" id="abrir-d">Abrir mi detalle</button>';
+    $("#abrir-d").addEventListener("click", abrirDetalle);
+  }
+
+  /* música de fondo y botón de silencio */
+  var mute = $("#mute");
+  mute.addEventListener("click", function(){
+    if(fondo.paused){ pararListas(); fondo.play().catch(function(){}); mute.textContent = "♪"; mute.style.opacity = 1; }
+    else{ fondo.pause(); mute.style.opacity = .55; }
+  });
+
+  /* lista de canciones */
+  var audios = [];
+  var lista = $("#lista");
+  function pararListas(except){
+    audios.forEach(function(a){
+      if(a !== except){ a.audio.pause(); a.el.classList.remove("sonando"); a.btn.textContent = "▶"; }
+    });
+  }
+  CANCIONES.forEach(function(c){
+    var el = document.createElement("div");
+    el.className = "cancion";
+    el.innerHTML = '<div class="disco" aria-hidden="true"></div><div class="info"><b></b><small></small></div><button class="play" aria-label="Reproducir">▶</button>';
+    $("b",el).textContent = c.titulo;
+    $("small",el).textContent = c.detalle;
+    var audio = new Audio();
+    audio.preload = "metadata";
+    var btn = $(".play",el);
+    audio.addEventListener("loadedmetadata", function(){ el.classList.add("lista-ok"); });
+    audio.addEventListener("ended", function(){ el.classList.remove("sonando"); btn.textContent = "▶"; });
+    audio.src = c.src;
+    btn.addEventListener("click", function(){
+      if(audio.paused){
+        pararListas({audio:audio});
+        fondo.pause();
+        audio.play(); el.classList.add("sonando"); btn.textContent = "❚❚";
+      }else{
+        audio.pause(); el.classList.remove("sonando"); btn.textContent = "▶";
+      }
+    });
+    audios.push({audio:audio, el:el, btn:btn});
+    lista.appendChild(el);
+  });
+
+  /* al ver un video, pausa la música; al terminar, la reanuda si estaba sonando */
+  var teniaFondo = false;
+  $$("video").forEach(function(v){
+    v.addEventListener("play", function(){
+      pararListas();
+      teniaFondo = teniaFondo || !fondo.paused;
+      fondo.pause();
+    });
+    v.addEventListener("pause", reanudar);
+    v.addEventListener("ended", reanudar);
+  });
+  function reanudar(){
+    var algunoSonando = $$("video").some(function(v){ return !v.paused && !v.ended; });
+    if(!algunoSonando && teniaFondo){ teniaFondo = false; fondo.play().catch(function(){}); }
+  }
+})();
+</script>
+</body>
+</html>
